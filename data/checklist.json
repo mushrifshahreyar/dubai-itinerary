@@ -1,0 +1,17 @@
+{
+  "exported_at": "2026-12-16T14:30:00+05:30",
+  "source": "Claude artifact database (UAE family trip app)",
+  "checks": {
+    "flights": true,
+    "visa": true,
+    "idp": true,
+    "car": true,
+    "h1": true,
+    "h2": true,
+    "h3": true,
+    "h4": true,
+    "insure": true,
+    "safari": true
+  },
+  "custom_todos": []
+}

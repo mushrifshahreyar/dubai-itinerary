@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UAE family trip</title>
+<meta name="claude:search" content="A trip planner app for an eight-day family road trip through Dubai, Fujairah and Abu Dhabi. It shows a day-by-day itinerary with times, a shared to-do checklist that can be ticked off and added to, and key trip info such as flights, stays and the rental car. Teal and sand colours with a tab bar, like a simple travel companion app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#0d1717);--card:light-dark(#ffffff,#142424);--ink:light-dark(#152222,#eaf2f0);--mute:light-dark(#5b6b69,#9db2af);--teal:#0b6e6e;--deep:light-dark(#0b6e6e,#0f4f4f);--sand:light-dark(#e9c98b,#c9a564);--red:#e4572e;--line:light-dark(#e4e0d6,#22393a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;padding:22px 0 0}
+header h1{font-size:clamp(32px,7vw,48px);font-weight:800}
+.sub{opacity:.85;margin:6px 0 14px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;flex:1 1 140px}
+.stat b{display:block;font:800 26px/1.1 Archivo,sans-serif;color:var(--sand)}
+.stat span{font-size:13px;opacity:.85}
+.route{display:flex;align-items:center;gap:8px;font-size:13px;padding:10px 0 14px;overflow-x:auto}
+.route i{flex:1;min-width:16px;height:3px;background:var(--sand);border-radius:2px}
+.route em{font-style:normal;white-space:nowrap;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);border-top:1px solid rgba(255,255,255,.15)}
+nav .wrap{display:flex;gap:4px}
+nav a{flex:1;text-align:center;color:#fff;text-decoration:none;padding:13px 6px;font-weight:600;opacity:.75;border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current=page]{opacity:1;border-color:var(--sand)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>UAE family trip</h1>
+    <p class="sub">Dec 19 – 26, 2026 · 3 travellers · self-drive</p>
+    <div class="stats">
+      <div class="stat"><b id="count">–</b><span id="countLbl">days to go</span></div>
+      <div class="stat"><b id="done">0/0</b><span>to-dos done</span></div>
+      <div class="stat"><b>4</b><span>stays · 1 car</span></div>
+    </div>
+    <div class="route" aria-label="Route"><em>Abu Dhabi ✈</em><i></i><em>Dubai</em><i></i><em>Fujairah</em><i></i><em>Abu Dhabi</em><i></i><em>Home ✈</em></div>
+  </div>
+  <nav><div class="wrap">
+    <a href="#itinerary" id="t-itinerary">Itinerary</a>
+    <a href="#todo" id="t-todo">To-do</a>
+    <a href="#info" id="t-info">Trip info</a>
+  </div></nav>
+</header>
+
+<style>
+main{padding:18px 0 60px}
+section[hidden]{display:none}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px}
+.days button{scroll-snap-align:start;flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;min-width:64px;min-height:44px;cursor:pointer;text-align:center}
+.days button b{display:block;font:800 20px/1 Archivo,sans-serif}
+.days button small{font-size:12px;color:var(--mute)}
+.days button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.days button[aria-pressed=true] small{color:#d9ecea}
+.days button.today{box-shadow:inset 0 -3px 0 var(--red)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.day h2{font-size:clamp(24px,5vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px;font-size:13px}
+.meta span{background:light-dark(#eef6f5,#1b3333);color:var(--ink);padding:4px 10px;border-radius:99px}
+.stops{list-style:none;margin:0;padding:0}
+.stops li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.stops time{font-weight:600;color:var(--teal);font-size:14px}
+:root[data-theme=dark] .stops time{color:var(--sand)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stops time{color:var(--sand)}}
+.stops b{display:block}
+.stops p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tip{margin-top:12px;background:light-dark(#fbf3e3,#2a2416);border-radius:12px;padding:10px 14px;font-size:14px}
+.pager{display:flex;justify-content:space-between;margin-top:12px;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+</style>
+<main class="wrap">
+<section id="itinerary" aria-labelledby="t-itinerary">
+  <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+  <article class="day" id="day"></article>
+  <div class="pager"><button class="btn" id="prev">← Previous day</button><button class="btn" id="next">Next day →</button></div>
+</section>
+
+<style>
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.sync{font-size:13px;color:var(--mute)}
+.group{margin-top:20px}
+.group h3{font-size:20px;margin-bottom:8px}
+.items{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.items li{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0}
+.items input{width:24px;height:24px;margin-top:1px;accent-color:var(--teal);flex:none}
+.items label{flex:1;cursor:pointer}
+.items small{display:block;color:var(--mute);font-size:13px}
+.items li.ok label{color:var(--mute);text-decoration:line-through}
+.items .del{border:0;background:none;color:var(--mute);font-size:20px;min-width:44px;min-height:44px;cursor:pointer;margin:-10px -10px -10px 0}
+form.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+form.add input{flex:1 1 220px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
+form.add select{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
+.donebox{margin-top:10px;font-size:14px;color:var(--mute)}
+</style>
+<section id="todo" aria-labelledby="t-todo" hidden>
+  <h2 style="font-size:28px">Things to plan</h2>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+  <p class="sync" id="sync">Loading saved ticks…</p>
+  <div id="groups"></div>
+  <form class="add" id="addForm">
+    <label for="newText" class="sr" style="position:absolute;left:-9999px">New to-do</label>
+    <input id="newText" placeholder="Add something to plan…" maxlength="140" autocomplete="off">
+    <select id="newGroup" aria-label="Group"></select>
+    <button class="btn primary" type="submit">Add</button>
+  </form>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{font-size:19px;margin-bottom:8px}
+.card dl{margin:0;display:grid;gap:8px}
+.card dt{font-size:13px;color:var(--mute)}
+.card dd{margin:0;font-weight:500}
+.sos{background:var(--red);color:#fff;border:0}
+.sos h3,.sos dt{color:#fff}
+.sos dd{font:800 22px/1.1 Archivo,sans-serif}
+</style>
+<section id="info" aria-labelledby="t-info" hidden>
+  <div class="cards" id="cards"></div>
+</section>
+</main>
+
+<script>
+{
+const DAYS=[
+ {d:19,wd:"Sat",title:"Arrival & Downtown Dubai",stay:"Pullman Dubai Downtown",drive:"~125 km",stops:[
+  ["7:05 AM","Land at Abu Dhabi (Etihad)","Immigration, SIM, breakfast & coffee"],
+  ["8:00 AM","Pick up Hertz car","Terminal A. Video the car before driving"],
+  ["8:30 AM","Drive to Dubai","~1 hr 20 min on E11"],
+  ["Late morning","Check in Pullman","Ask for early check-in (ALL Silver). Rest"],
+  ["Evening","Dubai Mall & Fountain show","Christmas tree; fountain every 30 min, free"],
+  ["Dinner","Time Out Market, Souk Al Bahar","Food hall with fountain views. Early night"]],tip:"Long day after a 4:20 AM flight. Keep it easy."},
+ {d:20,wd:"Sun",title:"Art, beach & Burj Khalifa",stay:"Pullman Dubai Downtown",drive:"City",stops:[
+  ["Late morning","Alserkal Avenue","Art galleries & cafés in Al Quoz"],
+  ["Midday","Museum of the Future photo stop","Closed inside until 2027 — exterior only"],
+  ["1:30 PM","Kite Beach","Lunch at the beach cafés, relax"],
+  ["4:30 PM","Madinat Jumeirah souk & festive market","5 min from Kite Beach. Christmas stalls, canals"],
+  ["~5:40 PM","Sunset by the canals","Burj Al Arab views (hotel closed for renovation, outside still stunning)"],
+  ["6:30 PM","Drive back to Pullman","~20 min. Park and freshen up"],
+  ["7:00 PM","Dubai Fountain show","Walk over from Pullman"],
+  ["After 7:30 PM","Burj Khalifa At the Top","Booked slot. Fountain again from the top"]],tip:"Sunday is UAE weekend — Burj tickets are timed, so crowds matter less."},
+ {d:21,wd:"Mon",title:"Garden & desert safari",stay:"Mövenpick Bur Dubai",drive:"City",stops:[
+  ["9:00 AM","Check out Pullman → Miracle Garden","Bags in the car. Go at opening"],
+  ["By 12:30 PM","Check in Mövenpick Bur Dubai","Park the car, quick lunch, freshen up"],
+  ["2:30 PM","Al Khayma desert safari pickup","Booked ✓ Pickup at Mövenpick: dune bashing, sunset, camel ride, BBQ & shows"]],tip:"Be in the Mövenpick lobby by 2:20 PM. Light jacket for after sunset; eat light before dune bashing."},
+ {d:22,wd:"Tue",title:"Old Dubai & Global Village",stay:"Mövenpick Bur Dubai",drive:"City",stops:[
+  ["Morning","Al Fahidi + abra ride","Weekday, calmer. Park near the Creek"],
+  ["Lunch","Arabian Tea House","Courtyard café in Al Fahidi"],
+  ["Afternoon","Gold & Spice Souks","Carry AED cash, bargain"],
+  ["Near sunset","Dubai Frame","2 min from the hotel"],
+  ["Evening","Global Village","Weekday = smaller crowds. Dinner there"]],tip:"Check Global Village is open on Dec 22 before buying tickets."},
+ {d:23,wd:"Wed",title:"Fujairah beach escape",stay:"Radisson Blu Resort, Fujairah",drive:"~130 km",stops:[
+  ["8:30 AM","Check out, drive to Fujairah","Mountain highway, ~1.5–2 hr"],
+  ["Late morning","Fujairah Fort & Al Bidya Mosque","UAE's oldest mosque"],
+  ["2–3 PM","Check in Radisson Blu","Beach & pool"],
+  ["Afternoon","Beach / Snoopy Island snorkelling","Optional"],
+  ["Evening","Sunset & dinner at the resort","Relaxed night"]],tip:"Don't drive into Oman near the coast — rental insurance won't cover it."},
+ {d:24,wd:"Thu",title:"Christmas Eve in Abu Dhabi",stay:"Airbnb, Khalifa City",drive:"~280 km",stops:[
+  ["8:00 AM","Check out, drive to Abu Dhabi","~3 hr"],
+  ["11:30 AM","Qasr Al Watan","Presidential Palace"],
+  ["1:30 PM","Emirates Palace & Corniche","Lunch, Christmas market if on"],
+  ["4:00 PM","Check in Airbnb","Khalifa City"],
+  ["Sunset","Sheikh Zayed Grand Mosque","Booked slot. Modest dress, scarf for women"],
+  ["Night","Yas Bay Christmas Eve dinner","Waterfront lights"]],tip:"Running late? Skip Qasr Al Watan, go straight to Emirates Palace. Decide tonight: Louvre or Liwa tomorrow."},
+ {d:25,wd:"Fri",title:"Christmas Day",stay:"Airbnb, Khalifa City",drive:"Short",stops:[
+  ["Morning","Louvre Abu Dhabi","Buy tickets that morning"],
+  ["Afternoon","Saadiyat Beach","Relax"],
+  ["Evening","Christmas dinner","Corniche or Yas"]],tip:"Backup: full-day Liwa desert & festival — leave 7:30 AM, fill up fuel, back ~9 PM."},
+ {d:26,wd:"Sat",title:"SeaWorld & fly home",stay:"—",drive:"Short",stops:[
+  ["10:00 AM","Check out Airbnb","Bags in the car (shaded parking)"],
+  ["10:30 AM","SeaWorld Abu Dhabi","Yas Island, ~15 min from airport"],
+  ["5:15 PM","Refuel near the airport","Full-to-full. Keep the receipt"],
+  ["5:45 PM","Return car, Terminal A","Video the car again"],
+  ["9:45 PM","Air Arabia flight home","Check in by 6:30 PM"]],tip:"Return the car by 6 PM at the latest."}
+];
+const GROUPS=["Already booked","Tickets to book","Messages to send","Before flying","On the trip"];
+const TODO=[
+ ["flights","Already booked","Flights — Etihad out, Air Arabia home",""],
+ ["visa","Already booked","UAE visas for all 3",""],
+ ["idp","Already booked","International Driving Permit",""],
+ ["car","Already booked","Hertz car, Abu Dhabi airport","Dec 19–26"],
+ ["h1","Already booked","Pullman Dubai Downtown","Dec 19–21"],
+ ["h2","Already booked","Mövenpick Bur Dubai","Dec 21–23"],
+ ["h3","Already booked","Radisson Blu Resort, Fujairah","Dec 23–24"],
+ ["h4","Already booked","Airbnb, Khalifa City","Dec 24–26"],
+ ["insure","Already booked","Travel insurance",""],
+ ["burj","Tickets to book","Burj Khalifa At the Top","Sun Dec 20, after 7:30 PM"],
+ ["safari","Already booked","Al Khayma desert safari","Mon Dec 21, 2:30 PM pickup from Mövenpick"],
+ ["gv","Tickets to book","Global Village","Tue Dec 22 — check it's open"],
+ ["mosque","Tickets to book","Grand Mosque visit slot (free)","Thu Dec 24, sunset"],
+ ["seaworld","Tickets to book","SeaWorld Abu Dhabi","Sat Dec 26, 10:30 AM"],
+ ["louvre","Tickets to book","Louvre or Liwa — decide","Buy Louvre on Dec 25 morning"],
+ ["ins","Messages to send","Etihad: confirm free medical insurance","Return is on a separate Air Arabia ticket"],
+ ["pull","Messages to send","Pullman: early check-in Dec 19","Mention ALL Silver"],
+ ["park","Messages to send","Mövenpick: parking for rental car",""],
+ ["late","Messages to send","Airbnb: late check-out Dec 26",""],
+ ["webci","Before flying","Etihad web check-in",""],
+ ["esim","Before flying","UAE eSIM / roaming pack",""],
+ ["cash","Before flying","Some AED cash + HDFC card for abroad",""],
+ ["print","Before flying","Copies: visas, passports, bookings, IDP + licence, insurance","Phone + printouts"],
+ ["pack","Before flying","Pack: light jackets, mosque clothes & scarf, sunscreen, car phone holder",""],
+ ["vid1","On the trip","Video the car at pick-up","Dec 19"],
+ ["fuel","On the trip","Refuel & return car by 5:45 PM","Dec 26"]
+];
+const INFO=[
+ {h:"Flights",r:[["Out · Sat Dec 19","Etihad · Calicut 4:20 AM → Abu Dhabi 7:05 AM"],["Home · Sat Dec 26","Air Arabia · Abu Dhabi 9:45 PM → Calicut"]]},
+ {h:"Stays",r:[["Dec 19–21","Pullman Dubai Downtown"],["Dec 21–23","Mövenpick Hotel & Apartments, Bur Dubai"],["Dec 23–24","Radisson Blu Resort, Fujairah"],["Dec 24–26","Airbnb, Khalifa City, Abu Dhabi"]]},
+ {h:"Car",r:[["Company","Hertz · Toyota Camry or similar"],["Pick-up & return","Abu Dhabi Airport, Terminal A"],["Rules","Full-to-full fuel · unlimited mileage · no Oman"]]},
+ {h:"Carry always",r:[["Documents","Passport, visa, Indian licence + IDP"],["Payment","Credit card in driver's name (deposit)"],["Apps","RTA Dubai (parking), Careem / Uber"]]},
+ {h:"Emergency (UAE)",sos:1,r:[["Police","999"],["Ambulance","998"],["Fire","997"]]}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* countdown */
+const now=new Date();const t0=new Date(2026,11,19);const t1=new Date(2026,11,26);
+const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const diff=Math.round((t0-today)/864e5);
+if(diff>0){$("count").textContent=diff;$("countLbl").textContent=diff===1?"day to go":"days to go"}
+else if(today<=t1){$("count").textContent="Day "+(1-diff);$("countLbl").textContent="of 8 — enjoy!"}
+else{$("count").textContent="✓";$("countLbl").textContent="trip complete"}
+const todayD=(today>=t0&&today<=t1)?today.getDate():null;
+
+/* itinerary */
+let cur=DAYS.findIndex(x=>x.d===todayD);if(cur<0)cur=0;
+$("days").innerHTML=DAYS.map((x,i)=>`<button data-i="${i}" class="${x.d===todayD?'today':''}" aria-pressed="false"><small>${x.wd}</small><b>${x.d}</b></button>`).join("");
+function showDay(i){
+ cur=Math.max(0,Math.min(DAYS.length-1,i));const x=DAYS[cur];
+ document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===cur)));
+ $("day").innerHTML=`<h2>${esc(x.title)}</h2><div class="meta"><span>${x.wd}, Dec ${x.d}</span><span>Day ${cur+1} of 8</span>${x.stay!=="—"?`<span>🛏 ${esc(x.stay)}</span>`:""}<span>🚗 ${esc(x.drive)}</span></div>
+ <ol class="stops">${x.stops.map(s=>`<li><time>${esc(s[0])}</time><div><b>${esc(s[1])}</b><p>${esc(s[2])}</p></div></li>`).join("")}</ol>
+ <div class="tip">💡 ${esc(x.tip)}</div>`;
+ $("prev").disabled=cur===0;$("next").disabled=cur===DAYS.length-1;
+ const b=document.querySelector(`#days button[data-i="${cur}"]`);if(b)b.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showDay(+b.dataset.i)});
+$("prev").onclick=()=>showDay(cur-1);$("next").onclick=()=>showDay(cur+1);
+showDay(cur);
+
+/* info */
+$("cards").innerHTML=INFO.map(c=>`<div class="card${c.sos?' sos':''}"><h3>${esc(c.h)}</h3><dl>${c.r.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl></div>`).join("");
+
+/* to-do state */
+let checks={};let custom=[];let db=null;
+try{checks=JSON.parse(localStorage.getItem("uae-checks")||"{}");custom=JSON.parse(localStorage.getItem("uae-custom")||"[]")}catch(e){}
+function saveLocal(){try{localStorage.setItem("uae-checks",JSON.stringify(checks));localStorage.setItem("uae-custom",JSON.stringify(custom))}catch(e){}}
+$("newGroup").innerHTML=GROUPS.map(g=>`<option>${esc(g)}</option>`).join("");
+function allItems(){return TODO.map(t=>({id:t[0],g:t[1],t:t[2],n:t[3],c:0})).concat(custom.map(c=>({id:c.id,g:c.g,t:c.t,n:"",c:1})))}
+function renderTodo(){
+ const items=allItems();const done=items.filter(i=>checks[i.id]).length;
+ $("done").textContent=done+"/"+items.length;$("barFill").style.width=(items.length?done/items.length*100:0)+"%";
+ $("groups").innerHTML=GROUPS.map(g=>{const its=items.filter(i=>i.g===g);if(!its.length)return"";
+  return `<div class="group"><h3>${esc(g)}</h3><ul class="items">${its.map(i=>`<li class="${checks[i.id]?'ok':''}"><input type="checkbox" id="c-${esc(i.id)}" data-id="${esc(i.id)}" ${checks[i.id]?"checked":""}><label for="c-${esc(i.id)}">${esc(i.t)}${i.n?`<small>${esc(i.n)}</small>`:""}</label>${i.c?`<button class="del" data-del="${esc(i.id)}" aria-label="Remove ${esc(i.t)}">×</button>`:""}</li>`).join("")}</ul></div>`}).join("");
+}
+$("groups").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;checks[id]=e.target.checked;saveLocal();renderTodo();
+ if(db)db.doc("checks/"+id).set({done:checks[id]}).catch(()=>{$("sync").textContent="Couldn't sync — saved on this device only."})});
+$("groups").addEventListener("click",e=>{const id=e.target.dataset.del;if(!id)return;custom=custom.filter(c=>c.id!==id);delete checks[id];saveLocal();renderTodo();
+ if(db){db.doc("custom/"+id).delete().catch(()=>{});db.doc("checks/"+id).delete().catch(()=>{})}});
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const t=$("newText").value.trim();if(!t)return;
+ const c={id:"u"+Date.now().toString(36),g:$("newGroup").value,t:t,at:Date.now()};custom.push(c);$("newText").value="";saveLocal();renderTodo();
+ if(db)db.doc("custom/"+c.id).set(c).catch(()=>{})});
+renderTodo();
+
+/* tabs */
+const TABS=["itinerary","todo","info"];
+function route(){const h=(location.hash||"#itinerary").slice(1);const tab=TABS.includes(h)?h:"itinerary";
+ TABS.forEach(t=>{$(t).hidden=t!==tab;const a=$("t-"+t);if(t===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+addEventListener("hashchange",route);route();
+
+/* shared sync */
+const timer=setTimeout(()=>{if(!db)$("sync").textContent="Ticks are saved on this device."},10000);
+window.claude&&claude.use("db").then(d=>{
+ if(!d){clearTimeout(timer);$("sync").textContent="Ticks are saved on this device.";return}
+ db=d;
+ db.collection("checks").onSnapshot(s=>{clearTimeout(timer);s.docs.forEach(x=>{checks[x.id]=!!x.data().done});saveLocal();renderTodo();$("sync").textContent="Ticks sync for everyone you share this with."},()=>{clearTimeout(timer);$("sync").textContent="Ticks are saved on this device."});
+ db.collection("custom").onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+  custom=s.docs.map(x=>{const v=x.data();return{id:x.id,g:GROUPS.includes(v.g)?v.g:GROUPS[0],t:String(v.t||""),at:v.at||0}}).sort((a,b)=>a.at-b.at);saveLocal();renderTodo()},()=>{});
+}).catch(()=>{clearTimeout(timer);$("sync").textContent="Ticks are saved on this device."});
+}
+</script>
+</body>
+</html>
